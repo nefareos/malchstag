@@ -1,30 +1,227 @@
 
 (() => {
     const tg = window.Telegram?.WebApp;
-    const VERSION = "0.4.1";
+    const VERSION = "0.5";
     const WIDTH = 1670;
     const HEIGHT = 941;
 
-    // БИБЛИОТЕКА КОМИКСА
+    // ========================================
+    // КАТАЛОГ КОМИКСА MALHSTAG
+    // ========================================
 
     const chapters = [
         {
-            id: "reader-test",
-            title: "Тестовая глава",
-            description: "Проверка кинематографической читалки",
+            id: "prologue",
+            number: 0,
+            title: "Пролог",
+            description: "Готовится к публикации",
             cover: null,
-            pages: Array.from(
-                { length: 8 },
-                (_, i) => ({ test: i + 1 })
-            )
+            published: false,
+            pages: []
+        },
+        {
+            id: "chapter-01",
+            number: 1,
+            title: "Глава 1",
+            cover: null,
+            published: false,
+            pages: []
+        },
+        {
+            id: "chapter-02",
+            number: 2,
+            title: "Глава 2",
+            cover: null,
+            published: false,
+            pages: []
+        },
+        {
+            id: "chapter-03",
+            number: 3,
+            title: "Глава 3",
+            cover: null,
+            published: false,
+            pages: []
+        },
+        {
+            id: "chapter-04",
+            number: 4,
+            title: "Глава 4",
+            cover: null,
+            published: false,
+            pages: []
+        },
+        {
+            id: "chapter-05",
+            number: 5,
+            title: "Глава 5",
+            cover: null,
+            published: false,
+            pages: []
         }
     ];
 
+    const testChapter = {
+        id: "reader-test",
+        number: -1,
+        title: "Тестовая глава",
+        description: "Проверка работы читалки",
+        cover: null,
+        published: true,
+        demo: true,
+        pages: Array.from(
+            { length: 8 },
+            (_, i) => ({ test: i + 1 })
+        )
+    };
+
+    // ========================================
     // ОФОРМЛЕНИЕ
+    // ========================================
 
     const style = document.createElement("style");
 
     style.textContent = `
+        .mh-library-cover {
+            text-align: center;
+            background: radial-gradient(
+                ellipse at center,
+                #234A34,
+                #10271D,
+                #0A100D
+            );
+            border: 1px solid #657B70;
+            border-radius: 12px;
+            padding: 35px 15px;
+            margin-bottom: 20px;
+        }
+
+        .mh-library-cover h2 {
+            font-family: Georgia, serif;
+            color: #B7C2BC;
+            letter-spacing: 5px;
+        }
+
+        .mh-library-emblem {
+            font-family: Georgia, serif;
+            font-size: 55px;
+            color: #B7C2BC;
+            border: 1px solid #B7C2BC;
+            border-radius: 8px 8px 35px 35px;
+            width: 85px;
+            height: 100px;
+            display: grid;
+            place-items: center;
+            margin: auto;
+        }
+
+        .mh-muted {
+            color: #96AA9E;
+            font-size: 12px;
+        }
+
+        .mh-list-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 25px 0 15px;
+        }
+
+        .mh-chapter-card {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            padding: 14px 0;
+            text-align: left;
+            background: transparent;
+            color: #D8E0DB;
+            border: none;
+            border-bottom: 1px solid #3E5548;
+            cursor: pointer;
+        }
+
+        .mh-chapter-card:disabled {
+            cursor: default;
+        }
+
+        .mh-chapter-cover {
+            width: 92px;
+            flex-shrink: 0;
+            aspect-ratio: 1670 / 941;
+            background: #163126;
+            border: 1px solid #4D5A54;
+            border-radius: 5px;
+            display: grid;
+            place-items: center;
+            color: #B7C2BC;
+            font-size: 25px;
+            font-family: Georgia, serif;
+            overflow: hidden;
+        }
+
+        .mh-chapter-cover img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        .mh-chapter-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .mh-chapter-name {
+            color: #D8E0DB;
+            font-size: 16px;
+            font-weight: bold;
+            margin-bottom: 6px;
+        }
+
+        .mh-chapter-status {
+            color: #96AA9E;
+            font-size: 12px;
+        }
+
+        .mh-lock {
+            font-size: 15px;
+            color: #82958A;
+        }
+
+        .mh-test-card {
+            background: #102019;
+            border: 1px dashed #657B70;
+            border-radius: 8px;
+            margin-top: 30px;
+            padding: 18px;
+        }
+
+        .mh-action {
+            background: #163126;
+            color: #D8E0DB;
+            border: 1px solid #657B70;
+            border-radius: 8px;
+            padding: 12px 16px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .mh-action:disabled {
+            opacity: 0.45;
+            cursor: default;
+        }
+
+        .mh-primary {
+            display: block;
+            width: 100%;
+            background: #1E5B3A;
+            border: 1px solid #B7C2BC;
+            margin-top: 15px;
+            padding: 16px;
+        }
+
         #mhReader, #mhGuide {
             position: fixed;
             inset: 0;
@@ -87,25 +284,6 @@
 
         .mh-guide-item small {
             color: #96AA9E;
-        }
-
-        .mh-action {
-            background: #163126;
-            color: #D8E0DB;
-            border: 1px solid #657B70;
-            border-radius: 8px;
-            padding: 12px 16px;
-            cursor: pointer;
-            font-size: 14px;
-        }
-
-        .mh-primary {
-            display: block;
-            width: 100%;
-            background: #1E5B3A;
-            border: 1px solid #B7C2BC;
-            margin-top: 20px;
-            padding: 18px;
         }
 
         .mh-stream {
@@ -176,10 +354,6 @@
             gap: 8px;
         }
 
-        .mh-toolbar button {
-            flex-shrink: 0;
-        }
-
         .mh-progress {
             height: 3px;
             background: #263C30;
@@ -197,6 +371,11 @@
             background: #0A100D;
         }
 
+        .mh-end-buttons {
+            max-width: 440px;
+            margin: 20px auto;
+        }
+
         .mh-status {
             padding: 8px 0;
             color: #B7C2BC;
@@ -211,7 +390,9 @@
 
     document.head.appendChild(style);
 
-    // СОХРАНЕНИЕ НАСТРОЕК
+    // ========================================
+    // СОХРАНЕНИЕ ДАННЫХ
+    // ========================================
 
     function readStorage(key, fallback = null) {
         try {
@@ -225,6 +406,14 @@
         try {
             localStorage.setItem(key, String(value));
         } catch {}
+    }
+
+    function safeCall(action) {
+        try {
+            action();
+        } catch (error) {
+            console.warn(error);
+        }
     }
 
     function makeButton(text, action, primary = false) {
@@ -241,15 +430,46 @@
         return button;
     }
 
-    function safeCall(action) {
-        try {
-            action();
-        } catch (error) {
-            console.warn(error);
-        }
+    function makeText(tag, text, className = "") {
+        const element = document.createElement(tag);
+
+        element.textContent = text;
+        element.className = className;
+
+        return element;
     }
 
-    // ТЕСТОВЫЕ КАДРЫ 1670 × 941
+    function isPublished(chapter) {
+        return chapter.published === true &&
+            chapter.pages.length > 0;
+    }
+
+    function getPosition(chapter) {
+        return Math.max(
+            0,
+            Number(
+                readStorage(
+                    "mh-position-" + chapter.id, "0"
+                )
+            ) || 0
+        );
+    }
+
+    function getNextChapter(chapter) {
+        if (chapter.demo) return null;
+
+        return chapters
+            .filter(item =>
+                item.number > chapter.number &&
+                isPublished(item)
+            )
+            .sort((a, b) => a.number - b.number)[0]
+            || null;
+    }
+
+    // ========================================
+    // ТЕСТОВЫЕ ИЗОБРАЖЕНИЯ
+    // ========================================
 
     function testImage(number) {
         const svg = `
@@ -257,8 +477,7 @@
                  width="1670" height="941"
                  viewBox="0 0 1670 941">
 
-                <rect width="1670"
-                      height="941"
+                <rect width="1670" height="941"
                       fill="#10271D"/>
 
                 <rect x="20" y="20"
@@ -296,7 +515,6 @@
                       fill="#96AA9E">
                     ПРОВЕДИТЕ ПАЛЬЦЕМ ВВЕРХ
                 </text>
-
             </svg>
         `;
 
@@ -307,7 +525,9 @@
     let activeReader = null;
     let activeGuide = null;
 
-    // БИБЛИОТЕКА
+    // ========================================
+    // БИБЛИОТЕКА КОМИКСА
+    // ========================================
 
     function renderLibrary() {
         const panel =
@@ -318,79 +538,220 @@
 
         panel.replaceChildren();
 
-        const notice = document.createElement("p");
+        const cover = document.createElement("div");
 
-        notice.textContent =
-            "Пролог находится в разработке.";
+        cover.className = "mh-library-cover";
 
-        notice.style.color = "#96AA9E";
+        cover.innerHTML = `
+            <div class="mh-library-emblem">M</div>
+            <h2>МАЛХСТАГ</h2>
+            <p class="mh-muted">
+                Мрачное психологическое фэнтези
+            </p>
+            <p class="mh-muted">
+                Официальный комикс
+            </p>
+        `;
 
-        panel.appendChild(notice);
+        panel.appendChild(cover);
 
-        chapters.forEach(chapter => {
-            const card = document.createElement("div");
+        const published = chapters
+            .filter(isPublished)
+            .sort((a, b) => a.number - b.number);
 
-            card.className = "panel";
-            card.style.marginBottom = "15px";
+        const lastId = readStorage("mh-last-chapter");
 
-            if (chapter.cover) {
-                const cover = document.createElement("img");
+        const lastChapter =
+            published.find(item => item.id === lastId);
 
-                cover.src = chapter.cover;
-                cover.alt = "Обложка";
-                cover.style.width = "100%";
+        const continueChapter =
+            lastChapter || published[0];
 
-                card.appendChild(cover);
-            }
+        const continueButton = makeButton(
+            lastChapter
+                ? "Продолжить чтение"
+                : "Начать чтение",
+            () => {
+                if (continueChapter) {
+                    startChapter(continueChapter);
+                }
+            },
+            true
+        );
 
-            const title = document.createElement("h2");
-            title.textContent = chapter.title;
+        continueButton.disabled = !continueChapter;
 
-            const description = document.createElement("p");
-            description.textContent = chapter.description;
+        panel.appendChild(continueButton);
 
-            const count = document.createElement("p");
-
-            count.textContent =
-                chapter.pages.length + " кадров";
-
-            count.style.color = "#96AA9E";
-
-            const saved = Number(
-                readStorage(
-                    "mh-position-" + chapter.id, "0"
+        if (!published.length) {
+            panel.appendChild(
+                makeText(
+                    "p",
+                    "Пролог пока не опубликован.",
+                    "mh-muted"
                 )
             );
+        }
 
-            const read = makeButton(
-                saved > 0
-                    ? "Продолжить чтение"
-                    : "Начать чтение",
-                () => startChapter(chapter),
-                true
+        const header = document.createElement("div");
+
+        header.className = "mh-list-header";
+
+        const heading = makeText("strong", "Оглавление");
+
+        const ascending =
+            readStorage("mh-sort", "asc") === "asc";
+
+        const sorting = makeButton(
+            ascending
+                ? "↑ Сначала старые"
+                : "↓ Сначала новые",
+            () => {
+                writeStorage(
+                    "mh-sort",
+                    ascending ? "desc" : "asc"
+                );
+
+                renderLibrary();
+            }
+        );
+
+        header.append(heading, sorting);
+
+        panel.appendChild(header);
+
+        const count = makeText(
+            "p",
+            "Опубликовано: " + published.length,
+            "mh-muted"
+        );
+
+        panel.appendChild(count);
+
+        const ordered = [...chapters].sort(
+            (a, b) => ascending
+                ? a.number - b.number
+                : b.number - a.number
+        );
+
+        ordered.forEach(chapter => {
+            const available = isPublished(chapter);
+
+            const card = document.createElement("button");
+
+            card.className = "mh-chapter-card";
+            card.disabled = !available;
+
+            const thumbnail =
+                document.createElement("div");
+
+            thumbnail.className = "mh-chapter-cover";
+
+            if (chapter.cover && available) {
+                const image =
+                    document.createElement("img");
+
+                image.src = chapter.cover;
+                image.alt = chapter.title;
+                image.loading = "lazy";
+
+                thumbnail.appendChild(image);
+            } else {
+                thumbnail.textContent =
+                    String(chapter.number).padStart(2, "0");
+            }
+
+            const info = document.createElement("div");
+
+            info.className = "mh-chapter-info";
+
+            const title = makeText(
+                "div",
+                chapter.title,
+                "mh-chapter-name"
+            );
+
+            let statusText = "Не опубликована";
+
+            if (chapter.number === 0 && !available) {
+                statusText = "Готовится к публикации";
+            }
+
+            if (available) {
+                statusText =
+                    chapter.pages.length + " кадров";
+
+                if (getPosition(chapter) > 0) {
+                    statusText += " · Продолжить";
+                }
+            }
+
+            const status = makeText(
+                "div",
+                statusText,
+                "mh-chapter-status"
+            );
+
+            info.append(title, status);
+
+            const indicator = makeText(
+                "span",
+                available ? "›" : "🔒",
+                "mh-lock"
             );
 
             card.append(
-                title,
-                description,
-                count,
-                read
+                thumbnail,
+                info,
+                indicator
             );
+
+            if (available) {
+                card.onclick = () => startChapter(chapter);
+            }
 
             panel.appendChild(card);
         });
 
-        panel.appendChild(
+        // Тестовая глава отдельно от основного комикса
+
+        const testCard = document.createElement("div");
+
+        testCard.className = "mh-test-card";
+
+        testCard.append(
+            makeText("strong", "Тестовая глава"),
+            makeText(
+                "p",
+                "Демонстрационные кадры. Не являются частью сюжета.",
+                "mh-muted"
+            ),
             makeButton(
-                "Как читать комикс",
-                () => showGuide(null)
+                "Открыть тестовую читалку",
+                () => startChapter(testChapter),
+                true
             )
         );
+
+        panel.appendChild(testCard);
+
+        const help = makeButton(
+            "Как читать комикс",
+            () => showGuide(null)
+        );
+
+        help.style.marginTop = "20px";
+
+        panel.appendChild(help);
     }
 
+    // ========================================
     // НАЧАЛО ЧТЕНИЯ
+    // ========================================
 
     function startChapter(chapter) {
+        if (!isPublished(chapter)) return;
+
         if (readStorage("mh-hide-guide") === "1") {
             openReader(chapter);
         } else {
@@ -398,7 +759,9 @@
         }
     }
 
-    // ИНСТРУКЦИЯ
+    // ========================================
+    // ИНСТРУКЦИЯ ПЕРЕД ЧТЕНИЕМ
+    // ========================================
 
     function showGuide(chapter) {
         if (activeGuide) return;
@@ -471,7 +834,8 @@
                 <p class="mh-guide-text">
                     Для комфортного чтения рекомендуем
                     горизонтальное положение телефона.
-                    Все кадры выполнены в формате 16:9.
+                    Все кадры выполнены
+                    в кинематографическом формате 16:9.
                 </p>
 
                 <div class="mh-guide-item">
@@ -510,6 +874,7 @@
                     </strong>
                     <small>
                         Место чтения сохраняется
+                        отдельно для каждой главы
                         на вашем устройстве.
                     </small>
                 </div>
@@ -526,6 +891,7 @@
 
         function closeGuide() {
             guide.remove();
+
             activeGuide = null;
 
             document.body.style.overflow =
@@ -582,24 +948,33 @@
         });
     }
 
+    // ========================================
     // ПОЛНОЭКРАННАЯ ЧИТАЛКА
+    // ========================================
 
-    function openReader(chapter) {
+    function openReader(initialChapter) {
         if (activeReader) return;
 
+        let chapter = initialChapter;
+
         const reader = document.createElement("div");
+
         reader.id = "mhReader";
 
         const stream = document.createElement("div");
+
         stream.className = "mh-stream";
 
         const controls = document.createElement("div");
+
         controls.className = "mh-controls";
 
         const toolbar = document.createElement("div");
+
         toolbar.className = "mh-toolbar";
 
         const progress = document.createElement("div");
+
         progress.className = "mh-progress";
 
         const progressFill =
@@ -617,12 +992,7 @@
 
         document.body.style.overflow = "hidden";
 
-        const key = "mh-position-" + chapter.id;
-
-        let position = Math.max(
-            0,
-            Number(readStorage(key, "0")) || 0
-        );
+        let position = getPosition(chapter);
 
         let previousWidth = 0;
         let resizeFrame = 0;
@@ -652,7 +1022,10 @@
 
             position = stream.scrollTop / width;
 
-            writeStorage(key, position);
+            writeStorage(
+                "mh-position-" + chapter.id,
+                position
+            );
 
             const total =
                 stream.scrollHeight - stream.clientHeight;
@@ -745,7 +1118,9 @@
 
             if (tg?.isFullscreen) {
                 status.hidden = true;
+
                 hideControls();
+
                 safeCall(() => tg.BackButton.hide());
             } else {
                 showControls();
@@ -763,8 +1138,8 @@
             }
 
             status.textContent =
-                "Полноэкранный режим недоступен. " +
-                "Используется максимальная область приложения.";
+                "Используется максимальная доступная " +
+                "область приложения.";
 
             status.hidden = false;
 
@@ -775,6 +1150,7 @@
             if (closed) return;
 
             updateProgress();
+
             closed = true;
 
             observer?.disconnect();
@@ -841,12 +1217,10 @@
         activeReader = { close: closeReader };
 
         toolbar.appendChild(
-            makeButton("← Назад", closeReader)
+            makeButton("← Оглавление", closeReader)
         );
 
         const title = document.createElement("span");
-
-        title.textContent = chapter.title;
 
         toolbar.appendChild(title);
 
@@ -856,51 +1230,136 @@
 
         controls.append(toolbar, status, progress);
 
-        // ЗАГРУЗКА ИЗОБРАЖЕНИЙ
+        // ====================================
+        // ЗАГРУЗКА ГЛАВЫ
+        // ====================================
 
-        chapter.pages.forEach((page, index) => {
-            const image = document.createElement("img");
+        function loadChapter(nextChapter) {
+            chapter = nextChapter;
 
-            image.className = "mh-frame";
+            title.textContent = chapter.title;
 
-            image.src =
-                page.image || testImage(page.test);
+            stream.replaceChildren();
 
-            image.alt =
-                "Кадр " + (index + 1);
+            position = getPosition(chapter);
 
-            image.width = page.width || WIDTH;
-            image.height = page.height || HEIGHT;
+            if (!chapter.demo) {
+                writeStorage(
+                    "mh-last-chapter",
+                    chapter.id
+                );
+            }
 
-            image.loading = index < 3
-                ? "eager"
-                : "lazy";
+            chapter.pages.forEach((page, index) => {
+                const image =
+                    document.createElement("img");
 
-            image.decoding = "async";
-            image.draggable = false;
+                image.className = "mh-frame";
 
-            stream.appendChild(image);
-        });
+                image.src = page.image ||
+                    testImage(page.test);
 
-        const end = document.createElement("div");
+                image.alt = "Кадр " + (index + 1);
 
-        end.className = "mh-end";
+                image.width = page.width || WIDTH;
+                image.height = page.height || HEIGHT;
 
-        const endTitle = document.createElement("h2");
+                image.loading = index < 3
+                    ? "eager"
+                    : "lazy";
 
-        endTitle.textContent = "Конец главы";
+                image.decoding = "async";
+                image.draggable = false;
 
-        end.append(
-            endTitle,
-            makeButton(
-                "Вернуться в библиотеку",
-                closeReader
-            )
-        );
+                stream.appendChild(image);
+            });
 
-        stream.appendChild(end);
+            // Конец главы
 
-        // СКРЫТИЕ И ВОЗВРАТ МЕНЮ
+            const end = document.createElement("div");
+
+            end.className = "mh-end";
+
+            end.appendChild(
+                makeText(
+                    "h2",
+                    chapter.demo
+                        ? "Тестирование завершено"
+                        : "Конец главы"
+                )
+            );
+
+            if (!chapter.demo) {
+                end.appendChild(
+                    makeText(
+                        "p",
+                        "Спасибо, что читаете MALHSTAG.",
+                        "mh-muted"
+                    )
+                );
+            }
+
+            const endButtons =
+                document.createElement("div");
+
+            endButtons.className = "mh-end-buttons";
+
+            const next = getNextChapter(chapter);
+
+            if (next) {
+                endButtons.appendChild(
+                    makeButton(
+                        "Следующая глава → " + next.title,
+                        () => {
+                            updateProgress();
+
+                            loadChapter(next);
+
+                            hideControls();
+                        },
+                        true
+                    )
+                );
+            } else if (!chapter.demo) {
+                endButtons.appendChild(
+                    makeText(
+                        "p",
+                        "Следующая глава пока не опубликована.",
+                        "mh-muted"
+                    )
+                );
+            }
+
+            endButtons.appendChild(
+                makeButton(
+                    "Вернуться к оглавлению",
+                    closeReader,
+                    true
+                )
+            );
+
+            endButtons.appendChild(
+                makeButton(
+                    "Перечитать с начала",
+                    () => {
+                        position = 0;
+
+                        stream.scrollTop = 0;
+
+                        updateProgress();
+                    },
+                    true
+                )
+            );
+
+            end.appendChild(endButtons);
+
+            stream.appendChild(end);
+
+            restorePosition();
+        }
+
+        // Одно касание показывает или скрывает меню
 
         stream.addEventListener("click", event => {
             if (event.target.closest(".mh-frame")) {
@@ -912,15 +1371,11 @@
 
         document.body.appendChild(reader);
 
-        // УБИРАЕМ КНОПКУ TELEGRAM
-
         safeCall(() => tg?.BackButton?.hide());
-
-        // СРАЗУ СКРЫВАЕМ ПАНЕЛЬ ЧТЕНИЯ
 
         hideControls();
 
-        restorePosition();
+        loadChapter(initialChapter);
 
         stream.addEventListener(
             "scroll",
@@ -942,6 +1397,7 @@
 
         if (typeof ResizeObserver !== "undefined") {
             observer = new ResizeObserver(handleResize);
+
             observer.observe(stream);
         }
 
@@ -972,7 +1428,9 @@
         enterFullscreen();
     }
 
-    // ПОДКЛЮЧЕНИЕ К ПРИЛОЖЕНИЮ
+    // ========================================
+    // ПОДКЛЮЧЕНИЕ К ГЛАВНОМУ ПРИЛОЖЕНИЮ
+    // ========================================
 
     const originalOpenSection = window.openSection;
 
