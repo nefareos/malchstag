@@ -1,16 +1,17 @@
 
 (() => {
     const tg = window.Telegram?.WebApp;
-
+    const VERSION = "0.4.1";
     const WIDTH = 1670;
     const HEIGHT = 941;
 
-    // Настройки комикса
+    // БИБЛИОТЕКА КОМИКСА
+
     const chapters = [
         {
             id: "reader-test",
             title: "Тестовая глава",
-            description: "Проверка формата 16:9",
+            description: "Проверка кинематографической читалки",
             cover: null,
             pages: Array.from(
                 { length: 8 },
@@ -19,16 +20,27 @@
         }
     ];
 
+    // ОФОРМЛЕНИЕ
+
     const style = document.createElement("style");
 
     style.textContent = `
         #mhReader, #mhGuide {
             position: fixed;
             inset: 0;
-            z-index: 9999;
+            width: 100%;
+            height: 100%;
+            z-index: 99999;
+            margin: 0;
+            border: 0;
             background: #000;
             color: #D8E0DB;
             font-family: Arial, sans-serif;
+        }
+
+        #mhReader {
+            padding: 0;
+            overflow: hidden;
         }
 
         #mhGuide {
@@ -44,27 +56,27 @@
         }
 
         .mh-brand {
-            color: #B7C2BC;
             text-align: center;
+            color: #B7C2BC;
             font-family: Georgia, serif;
             letter-spacing: 5px;
             padding: 15px 0;
         }
 
         .mh-guide-title {
-            font-family: Georgia, serif;
             text-align: center;
+            font-family: Georgia, serif;
             font-size: 24px;
             color: #D8E0DB;
         }
 
         .mh-guide-text {
-            color: #96AA9E;
             text-align: center;
+            color: #96AA9E;
         }
 
         .mh-guide-item {
-            padding: 14px 0;
+            padding: 15px 0;
             border-bottom: 1px solid #3E5548;
         }
 
@@ -82,7 +94,7 @@
             color: #D8E0DB;
             border: 1px solid #657B70;
             border-radius: 8px;
-            padding: 13px 18px;
+            padding: 12px 16px;
             cursor: pointer;
             font-size: 14px;
         }
@@ -92,28 +104,42 @@
             width: 100%;
             background: #1E5B3A;
             border: 1px solid #B7C2BC;
-            padding: 18px;
             margin-top: 20px;
+            padding: 18px;
         }
 
         .mh-stream {
             position: absolute;
             inset: 0;
-            left: var(--tg-safe-area-inset-left, 0px);
-            right: var(--tg-safe-area-inset-right, 0px);
+            width: 100%;
+            height: 100%;
+            margin: 0;
+            padding: 0;
             overflow-y: auto;
             overflow-x: hidden;
             overscroll-behavior: contain;
             background: #000;
+            scrollbar-width: none;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .mh-stream::-webkit-scrollbar {
+            display: none;
         }
 
         .mh-frame {
             display: block;
             width: 100%;
+            max-width: none;
             height: auto;
             margin: 0;
             padding: 0;
             border: 0;
+            border-radius: 0;
+            object-fit: contain;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-user-drag: none;
         }
 
         .mh-controls {
@@ -121,28 +147,33 @@
             top: 0;
             left: 0;
             right: 0;
-            z-index: 2;
+            z-index: 5;
+
             padding-top: calc(
                 var(--tg-safe-area-inset-top, 0px) +
                 var(--tg-content-safe-area-inset-top, 0px)
             );
-            padding-left: max(
-                12px,
-                var(--tg-safe-area-inset-left, 0px)
+
+            padding-left: calc(
+                12px + var(--tg-safe-area-inset-left, 0px) +
+                var(--tg-content-safe-area-inset-left, 0px)
             );
-            padding-right: max(
-                12px,
-                var(--tg-safe-area-inset-right, 0px)
+
+            padding-right: calc(
+                12px + var(--tg-safe-area-inset-right, 0px) +
+                var(--tg-content-safe-area-inset-right, 0px)
             );
-            background: rgba(10, 16, 13, 0.92);
+
+            background: rgba(0, 0, 0, 0.88);
         }
 
         .mh-toolbar {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            gap: 8px;
+            flex-wrap: wrap;
             padding: 10px 0;
+            gap: 8px;
         }
 
         .mh-toolbar button {
@@ -161,9 +192,15 @@
         }
 
         .mh-end {
-            padding: 60px 20px;
+            padding: 70px 20px;
             text-align: center;
             background: #0A100D;
+        }
+
+        .mh-status {
+            padding: 8px 0;
+            color: #B7C2BC;
+            font-size: 12px;
         }
 
         #mhReader [hidden],
@@ -173,6 +210,8 @@
     `;
 
     document.head.appendChild(style);
+
+    // СОХРАНЕНИЕ НАСТРОЕК
 
     function readStorage(key, fallback = null) {
         try {
@@ -192,34 +231,43 @@
         const button = document.createElement("button");
 
         button.className = "mh-action";
+        button.textContent = text;
+        button.onclick = action;
 
         if (primary) {
             button.classList.add("mh-primary");
         }
 
-        button.textContent = text;
-        button.onclick = action;
-
         return button;
     }
 
-    // Тестовые изображения 1670 × 941
+    function safeCall(action) {
+        try {
+            action();
+        } catch (error) {
+            console.warn(error);
+        }
+    }
+
+    // ТЕСТОВЫЕ КАДРЫ 1670 × 941
+
     function testImage(number) {
         const svg = `
             <svg xmlns="http://www.w3.org/2000/svg"
                  width="1670" height="941"
                  viewBox="0 0 1670 941">
 
-                <rect width="1670" height="941"
+                <rect width="1670"
+                      height="941"
                       fill="#10271D"/>
 
-                <rect x="35" y="35"
-                      width="1600" height="871"
+                <rect x="20" y="20"
+                      width="1630" height="901"
                       fill="none"
                       stroke="#B7C2BC"
                       stroke-width="2"/>
 
-                <text x="835" y="260"
+                <text x="835" y="250"
                       text-anchor="middle"
                       font-size="55"
                       fill="#B7C2BC"
@@ -229,24 +277,24 @@
 
                 <text x="835" y="490"
                       text-anchor="middle"
-                      font-size="100"
+                      font-size="110"
                       fill="#D8E0DB"
                       font-family="Georgia">
                     КАДР ${number}
                 </text>
 
-                <text x="835" y="610"
+                <text x="835" y="620"
                       text-anchor="middle"
-                      font-size="36"
-                      fill="#96AA9E">
-                    1670 × 941 px
+                      font-size="40"
+                      fill="#B7C2BC">
+                    1670 × 941
                 </text>
 
                 <text x="835" y="770"
                       text-anchor="middle"
                       font-size="30"
                       fill="#96AA9E">
-                    ПРОКРУТИТЕ ВНИЗ
+                    ПРОВЕДИТЕ ПАЛЬЦЕМ ВВЕРХ
                 </text>
 
             </svg>
@@ -259,7 +307,8 @@
     let activeReader = null;
     let activeGuide = null;
 
-    // Библиотека комикса
+    // БИБЛИОТЕКА
+
     function renderLibrary() {
         const panel =
             document.getElementById("sectionContent");
@@ -297,11 +346,8 @@
             const title = document.createElement("h2");
             title.textContent = chapter.title;
 
-            const description =
-                document.createElement("p");
-
-            description.textContent =
-                chapter.description;
+            const description = document.createElement("p");
+            description.textContent = chapter.description;
 
             const count = document.createElement("p");
 
@@ -342,6 +388,8 @@
         );
     }
 
+    // НАЧАЛО ЧТЕНИЯ
+
     function startChapter(chapter) {
         if (readStorage("mh-hide-guide") === "1") {
             openReader(chapter);
@@ -350,7 +398,8 @@
         }
     }
 
-    // Инструкция перед чтением
+    // ИНСТРУКЦИЯ
+
     function showGuide(chapter) {
         if (activeGuide) return;
 
@@ -360,6 +409,7 @@
         document.body.style.overflow = "hidden";
 
         const guide = document.createElement("div");
+
         guide.id = "mhGuide";
 
         guide.innerHTML = `
@@ -419,11 +469,9 @@
                 </h2>
 
                 <p class="mh-guide-text">
-                    Комикс MALHSTAG создан
-                    в кинематографическом формате 16:9.
-                    Горизонтальное положение экрана
-                    позволит лучше рассмотреть
-                    детали каждого кадра.
+                    Для комфортного чтения рекомендуем
+                    горизонтальное положение телефона.
+                    Все кадры выполнены в формате 16:9.
                 </p>
 
                 <div class="mh-guide-item">
@@ -432,27 +480,34 @@
                     </strong>
                     <small>
                         Кадры расположены друг под другом.
-                        Прокручивайте комикс непрерывно.
+                        Просто прокручивайте комикс.
                     </small>
                 </div>
 
                 <div class="mh-guide-item">
-                    <strong>⛶ Полноэкранный режим</strong>
+                    <strong>
+                        Полноэкранный режим
+                    </strong>
                     <small>
-                        Используйте всю доступную
-                        площадь экрана.
+                        Читалка использует максимально
+                        доступную площадь экрана.
                     </small>
                 </div>
 
                 <div class="mh-guide-item">
-                    <strong>Коснитесь изображения</strong>
+                    <strong>
+                        Коснитесь изображения
+                    </strong>
                     <small>
-                        Чтобы скрыть или вернуть меню.
+                        Чтобы показать или скрыть меню.
+                        Через меню можно выйти из читалки.
                     </small>
                 </div>
 
                 <div class="mh-guide-item">
-                    <strong>Автосохранение</strong>
+                    <strong>
+                        Автосохранение
+                    </strong>
                     <small>
                         Место чтения сохраняется
                         на вашем устройстве.
@@ -487,15 +542,12 @@
                 makeButton(
                     "НАЧАТЬ ЧТЕНИЕ",
                     () => {
-                        if (
+                        writeStorage(
+                            "mh-hide-guide",
                             guide.querySelector(
                                 "#mhRemember"
-                            ).checked
-                        ) {
-                            writeStorage(
-                                "mh-hide-guide", "1"
-                            );
-                        }
+                            ).checked ? "1" : "0"
+                        );
 
                         closeGuide();
                         openReader(chapter);
@@ -516,19 +568,22 @@
 
         document.body.appendChild(guide);
 
-        guide.querySelector("#mhRemember").checked =
+        const remember =
+            guide.querySelector("#mhRemember");
+
+        remember.checked =
             readStorage("mh-hide-guide") === "1";
 
-        guide.querySelector("#mhRemember")
-            .addEventListener("change", event => {
-                writeStorage(
-                    "mh-hide-guide",
-                    event.target.checked ? "1" : "0"
-                );
-            });
+        remember.addEventListener("change", event => {
+            writeStorage(
+                "mh-hide-guide",
+                event.target.checked ? "1" : "0"
+            );
+        });
     }
 
-    // Полноэкранная читалка
+    // ПОЛНОЭКРАННАЯ ЧИТАЛКА
+
     function openReader(chapter) {
         if (activeReader) return;
 
@@ -552,6 +607,11 @@
 
         progress.appendChild(progressFill);
 
+        const status = document.createElement("div");
+
+        status.className = "mh-status";
+        status.hidden = true;
+
         const oldOverflow =
             document.body.style.overflow;
 
@@ -566,6 +626,8 @@
 
         let previousWidth = 0;
         let resizeFrame = 0;
+        let observer = null;
+        let closed = false;
 
         const nativeFullscreen = Boolean(
             tg &&
@@ -575,24 +637,13 @@
         );
 
         const wasFullscreen = Boolean(tg?.isFullscreen);
+
         const swipesWereEnabled =
             tg?.isVerticalSwipesEnabled !== false;
 
-        function fullscreen() {
-            if (!nativeFullscreen) return;
-
-            try {
-                if (tg.isFullscreen) {
-                    tg.exitFullscreen();
-                } else {
-                    tg.requestFullscreen();
-                }
-            } catch (error) {
-                console.warn(error);
-            }
-        }
-
         function updateProgress() {
+            if (closed) return;
+
             const width = stream.clientWidth;
 
             if (!width || width !== previousWidth) {
@@ -615,6 +666,8 @@
         }
 
         function restorePosition() {
+            if (closed || !stream.clientWidth) return;
+
             previousWidth = stream.clientWidth;
 
             stream.scrollTop =
@@ -626,15 +679,103 @@
         function handleResize() {
             cancelAnimationFrame(resizeFrame);
 
-            resizeFrame = requestAnimationFrame(() => {
-                restorePosition();
-            });
+            resizeFrame = requestAnimationFrame(
+                restorePosition
+            );
         }
 
-        let observer = null;
+        function hideControls() {
+            controls.hidden = true;
+        }
+
+        function showControls() {
+            controls.hidden = false;
+        }
+
+        const fullscreenButton = makeButton(
+            "⛶ На весь экран",
+            toggleFullscreen
+        );
+
+        function syncFullscreenButton() {
+            fullscreenButton.textContent =
+                tg?.isFullscreen
+                    ? "Выйти из полноэкранного"
+                    : "⛶ На весь экран";
+        }
+
+        function enterFullscreen() {
+            if (!nativeFullscreen) {
+                hideControls();
+                return;
+            }
+
+            if (tg.isFullscreen) {
+                hideControls();
+                syncFullscreenButton();
+                return;
+            }
+
+            try {
+                status.hidden = true;
+                tg.requestFullscreen();
+                hideControls();
+            } catch {
+                fullscreenFailed();
+            }
+        }
+
+        function toggleFullscreen() {
+            if (!nativeFullscreen) {
+                hideControls();
+                return;
+            }
+
+            if (tg.isFullscreen) {
+                safeCall(() => tg.exitFullscreen());
+            } else {
+                enterFullscreen();
+            }
+        }
+
+        function fullscreenChanged() {
+            if (closed) return;
+
+            syncFullscreenButton();
+
+            if (tg?.isFullscreen) {
+                status.hidden = true;
+                hideControls();
+                safeCall(() => tg.BackButton.hide());
+            } else {
+                showControls();
+            }
+
+            handleResize();
+        }
+
+        function fullscreenFailed(event) {
+            if (closed) return;
+
+            if (event?.error === "ALREADY_FULLSCREEN") {
+                fullscreenChanged();
+                return;
+            }
+
+            status.textContent =
+                "Полноэкранный режим недоступен. " +
+                "Используется максимальная область приложения.";
+
+            status.hidden = false;
+
+            showControls();
+        }
 
         function closeReader() {
+            if (closed) return;
+
             updateProgress();
+            closed = true;
 
             observer?.disconnect();
 
@@ -652,19 +793,32 @@
                 "keydown", handleKey
             );
 
-            tg?.offEvent?.(
-                "fullscreenFailed", fullscreenFailed
-            );
+            safeCall(() => {
+                tg?.offEvent?.(
+                    "fullscreenChanged",
+                    fullscreenChanged
+                );
 
-            try {
+                tg?.offEvent?.(
+                    "fullscreenFailed",
+                    fullscreenFailed
+                );
+            });
+
+            safeCall(() => {
                 if (!wasFullscreen && tg?.isFullscreen) {
                     tg.exitFullscreen();
                 }
+            });
 
-                if (swipesWereEnabled) {
-                    tg?.enableVerticalSwipes?.();
+            safeCall(() => {
+                if (
+                    swipesWereEnabled &&
+                    tg?.isVersionAtLeast?.("7.7")
+                ) {
+                    tg.enableVerticalSwipes();
                 }
-            } catch {}
+            });
 
             reader.remove();
 
@@ -672,6 +826,8 @@
 
             document.body.style.overflow =
                 oldOverflow;
+
+            safeCall(() => tg?.BackButton?.show());
 
             renderLibrary();
         }
@@ -682,10 +838,6 @@
             }
         }
 
-        function fullscreenFailed() {
-            controls.hidden = false;
-        }
-
         activeReader = { close: closeReader };
 
         toolbar.appendChild(
@@ -693,29 +845,32 @@
         );
 
         const title = document.createElement("span");
+
         title.textContent = chapter.title;
 
         toolbar.appendChild(title);
 
         if (nativeFullscreen) {
-            toolbar.appendChild(
-                makeButton("⛶", fullscreen)
-            );
+            toolbar.appendChild(fullscreenButton);
         }
 
-        controls.append(toolbar, progress);
+        controls.append(toolbar, status, progress);
 
-        // Непрерывная лента горизонтальных кадров
+        // ЗАГРУЗКА ИЗОБРАЖЕНИЙ
+
         chapter.pages.forEach((page, index) => {
             const image = document.createElement("img");
 
             image.className = "mh-frame";
-            image.src = page.image || testImage(page.test);
 
-            image.alt = "Кадр " + (index + 1);
+            image.src =
+                page.image || testImage(page.test);
 
-            image.width = WIDTH;
-            image.height = HEIGHT;
+            image.alt =
+                "Кадр " + (index + 1);
+
+            image.width = page.width || WIDTH;
+            image.height = page.height || HEIGHT;
 
             image.loading = index < 3
                 ? "eager"
@@ -745,6 +900,8 @@
 
         stream.appendChild(end);
 
+        // СКРЫТИЕ И ВОЗВРАТ МЕНЮ
+
         stream.addEventListener("click", event => {
             if (event.target.closest(".mh-frame")) {
                 controls.hidden = !controls.hidden;
@@ -752,7 +909,16 @@
         });
 
         reader.append(stream, controls);
+
         document.body.appendChild(reader);
+
+        // УБИРАЕМ КНОПКУ TELEGRAM
+
+        safeCall(() => tg?.BackButton?.hide());
+
+        // СРАЗУ СКРЫВАЕМ ПАНЕЛЬ ЧТЕНИЯ
+
+        hideControls();
 
         restorePosition();
 
@@ -762,39 +928,52 @@
             { passive: true }
         );
 
-        window.addEventListener("resize", handleResize);
+        window.addEventListener(
+            "resize", handleResize
+        );
 
         window.addEventListener(
             "pagehide", updateProgress
         );
 
-        window.addEventListener("keydown", handleKey);
+        window.addEventListener(
+            "keydown", handleKey
+        );
 
         if (typeof ResizeObserver !== "undefined") {
             observer = new ResizeObserver(handleResize);
             observer.observe(stream);
         }
 
-        tg?.onEvent?.(
-            "fullscreenFailed", fullscreenFailed
-        );
+        if (nativeFullscreen) {
+            safeCall(() => {
+                tg.onEvent(
+                    "fullscreenChanged",
+                    fullscreenChanged
+                );
 
-        try {
-            tg?.expand?.();
+                tg.onEvent(
+                    "fullscreenFailed",
+                    fullscreenFailed
+                );
+            });
+        }
 
+        safeCall(() => tg?.expand?.());
+
+        safeCall(() => {
             if (tg?.isVersionAtLeast?.("7.7")) {
                 tg.disableVerticalSwipes();
             }
+        });
 
-            if (nativeFullscreen && !tg.isFullscreen) {
-                tg.requestFullscreen();
-            }
-        } catch (error) {
-            console.warn(error);
-        }
+        syncFullscreenButton();
+
+        enterFullscreen();
     }
 
-    // Подключение к главному приложению
+    // ПОДКЛЮЧЕНИЕ К ПРИЛОЖЕНИЮ
+
     const originalOpenSection = window.openSection;
 
     window.openSection = function(key) {
@@ -805,22 +984,26 @@
         }
     };
 
-    tg?.BackButton?.offClick(window.goHome);
+    safeCall(() => {
+        tg?.BackButton?.offClick(window.goHome);
 
-    tg?.BackButton?.onClick(() => {
-        if (activeGuide) {
-            activeGuide.close();
-        } else if (activeReader) {
-            activeReader.close();
-        } else {
-            window.goHome();
-        }
+        tg?.BackButton?.onClick(() => {
+            if (activeGuide) {
+                activeGuide.close();
+            } else if (activeReader) {
+                activeReader.close();
+            } else {
+                window.goHome();
+            }
+        });
     });
 
-    const footer = document.querySelector("#home footer");
+    const footer =
+        document.querySelector("#home footer");
 
     if (footer) {
         footer.innerHTML =
-            "MALHSTAG © 2026<br><br>VERSION 0.4";
+            "MALHSTAG © 2026<br><br>VERSION " + VERSION;
     }
+
 })();
