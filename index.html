@@ -4,131 +4,261 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0A100D">
 <title>MALHSTAG</title>
+
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 
 <style>
+:root {
+    --black: #0A100D;
+    --green: #10271D;
+    --emerald: #1A422F;
+    --card: #13251C;
+    --silver: #B7C2BC;
+    --text: #D8E0DB;
+    --muted: #96AA9E;
+    --border: #3E5548;
+}
+
 * {
     box-sizing: border-box;
 }
 
 body {
     margin: 0;
-    background: #0B0F0D;
-    color: #D8E0DB;
-    font-family: Georgia, serif;
+    background: var(--black);
+    color: var(--text);
+    font-family: Arial, sans-serif;
 }
 
 .container {
-    max-width: 600px;
+    max-width: 650px;
     margin: auto;
-    padding: 20px;
+    padding: 18px 16px 110px;
 }
 
-header {
+.topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 0 22px;
+    letter-spacing: 5px;
+    color: var(--silver);
+    font-family: Georgia, serif;
+}
+
+.hero {
     text-align: center;
-    padding: 40px 10px;
+    padding: 35px 15px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
     background: radial-gradient(
         ellipse at center,
-        #163126,
-        #0B0F0D
+        #234A34,
+        #10271D,
+        #0A100D
     );
-    border-bottom: 1px solid #4D5A54;
 }
 
 .emblem {
-    font-size: 65px;
-    color: #B7C2BC;
-    border: 2px solid #B7C2BC;
-    width: 100px;
-    height: 115px;
+    width: 110px;
+    height: 125px;
     margin: 0 auto 25px;
+    border: 2px solid var(--silver);
+    outline: 1px solid #657B70;
+    outline-offset: 6px;
+    border-radius: 8px 8px 50px 50px;
     display: grid;
     place-items: center;
-    border-radius: 12px 12px 45px 45px;
+    font-family: Georgia, serif;
+    font-size: 70px;
+    color: var(--silver);
+    background: #10271D;
+    box-shadow: 0 0 35px #1A422F;
 }
 
 h1 {
+    font-family: Georgia, serif;
     font-size: 30px;
-    letter-spacing: 5px;
-    color: #B7C2BC;
+    letter-spacing: 6px;
+    color: var(--silver);
+    margin: 30px 0 12px;
 }
 
 .subtitle {
     font-size: 10px;
     letter-spacing: 3px;
-    color: #8E9C95;
+    color: var(--muted);
+}
+
+.motto {
+    font-family: Georgia, serif;
+    color: var(--silver);
+    font-style: italic;
+    padding-top: 20px;
 }
 
 button {
-    color: #D8E0DB;
-    font-family: inherit;
+    font: inherit;
+    color: var(--text);
     cursor: pointer;
 }
 
 .read-button {
+    display: flex;
+    align-items: center;
+    gap: 16px;
     width: 100%;
-    margin: 24px 0 16px;
-    padding: 25px;
+    padding: 23px 20px;
+    margin: 20px 0 30px;
     background: linear-gradient(
-        135deg, #1E5B3A, #163126
+        135deg, #24543D, #13251C
     );
-    border: 1px solid #B7C2BC;
+    border: 1px solid #82958A;
     border-radius: 10px;
-    font-size: 21px;
+    text-align: left;
+}
+
+.read-title {
+    font-family: Georgia, serif;
+    font-size: 23px;
+    margin: 6px 0;
+}
+
+.small {
+    font-size: 11px;
+    color: var(--muted);
+}
+
+.symbol {
+    color: var(--silver);
+    font-size: 32px;
+}
+
+.section-label {
+    color: var(--muted);
+    font-size: 11px;
+    letter-spacing: 2px;
+    margin-bottom: 15px;
 }
 
 .grid {
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 12px;
 }
 
 .card {
-    background: #163126;
-    border: 1px solid #4D5A54;
+    background: var(--card);
+    border: 1px solid var(--border);
     border-radius: 10px;
-    padding: 25px 8px;
-    min-height: 120px;
-    font-size: 16px;
+    padding: 20px 14px;
+    min-height: 135px;
+    text-align: left;
+}
+
+.card .symbol {
+    display: block;
+    margin-bottom: 15px;
+}
+
+.card-title {
+    font-family: Georgia, serif;
+    font-size: 17px;
+    margin-bottom: 7px;
 }
 
 .card:hover,
-.read-button:hover {
+.read-button:hover,
+.back:hover {
     background: #24543D;
 }
 
-.symbol {
+.bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    background: #0D1912;
+    border-top: 1px solid var(--border);
+    padding: 12px 5px;
+    padding-bottom: max(
+        12px, env(safe-area-inset-bottom)
+    );
+    display: flex;
+    justify-content: center;
+    z-index: 20;
+}
+
+.nav-button {
+    background: transparent;
+    border: none;
+    color: var(--muted);
+    width: 25%;
+    max-width: 160px;
+    font-size: 10px;
+}
+
+.nav-button.active {
+    color: #E1EEE5;
+}
+
+.nav-symbol {
     display: block;
-    font-size: 32px;
-    color: #B7C2BC;
-    margin-bottom: 12px;
+    font-size: 25px;
+    margin-bottom: 6px;
 }
 
 footer {
-    margin-top: 35px;
-    padding: 20px;
-    border-top: 1px solid #4D5A54;
+    color: var(--muted);
+    font-size: 10px;
     text-align: center;
-    color: #8E9C95;
-    font-size: 11px;
     letter-spacing: 2px;
+    padding: 30px 0 10px;
 }
 
 .back {
-    margin-top: 20px;
-    background: #163126;
-    border: 1px solid #4D5A54;
+    border: 1px solid var(--border);
+    background: var(--card);
+    padding: 12px 18px;
     border-radius: 8px;
-    padding: 12px 20px;
+}
+
+h2 {
+    color: var(--silver);
+    font-family: Georgia, serif;
+    font-weight: normal;
+    margin: 30px 0 20px;
 }
 
 .panel {
-    padding: 24px;
-    background: #163126;
-    border: 1px solid #4D5A54;
+    background: var(--card);
+    border: 1px solid var(--border);
     border-radius: 10px;
+    padding: 22px;
     line-height: 1.7;
+}
+
+.search-input {
+    width: 100%;
+    padding: 15px;
+    margin-bottom: 15px;
+    background: var(--card);
+    border: 1px solid var(--silver);
+    border-radius: 8px;
+    color: var(--text);
+    font-size: 16px;
+}
+
+.result {
+    width: 100%;
+    text-align: left;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 15px;
+    margin-bottom: 10px;
 }
 
 [hidden] {
@@ -138,126 +268,223 @@ footer {
 </head>
 
 <body>
+
 <div class="container">
 
-<header>
-    <div class="emblem">M</div>
-    <h1>МАЛХСТАГ</h1>
-    <div class="subtitle">
-        ОФИЦИАЛЬНАЯ ВСЕЛЕННАЯ
-    </div>
-</header>
+<div class="topbar">
+    MALHSTAG
+    <button class="back"
+        aria-label="Поиск"
+        onclick="openSearch()">⌕</button>
+</div>
 
 <main id="home">
 
+    <header class="hero">
+        <div class="emblem">M</div>
+        <h1>МАЛХСТАГ</h1>
+        <div class="subtitle">
+            ОФИЦИАЛЬНАЯ ВСЕЛЕННАЯ
+        </div>
+        <div class="motto">
+            История. Люди. Тайны.
+        </div>
+    </header>
+
     <button class="read-button"
         onclick="openSection('comic')">
-        Читать комикс
+        <span class="symbol">▤</span>
+        <div>
+            <div class="small">БИБЛИОТЕКА</div>
+            <div class="read-title">
+                Читать комикс
+            </div>
+            <div class="small">
+                Все тома и главы
+            </div>
+        </div>
     </button>
 
-    <div class="grid">
-
-        <button class="card"
-            onclick="openSection('characters')">
-            <span class="symbol">♟</span>
-            Персонажи
-        </button>
-
-        <button class="card"
-            onclick="openSection('world')">
-            <span class="symbol">✦</span>
-            Энциклопедия
-        </button>
-
-        <button class="card"
-            onclick="openSection('map')">
-            <span class="symbol">✥</span>
-            Карта мира
-        </button>
-
-        <button class="card"
-            onclick="openSection('archive')">
-            <span class="symbol">▤</span>
-            Архивы
-        </button>
-
-        <button class="card"
-            onclick="openSection('history')">
-            <span class="symbol">◷</span>
-            Хронология
-        </button>
-
-        <button class="card"
-            onclick="openSection('organizations')">
-            <span class="symbol">♜</span>
-            Организации
-        </button>
-
+    <div class="section-label">
+        ИССЛЕДОВАТЬ ВСЕЛЕННУЮ
     </div>
+
+    <div class="grid" id="menuGrid"></div>
+
+    <footer>
+        MALHSTAG © 2026
+        <br><br>
+        VERSION 0.2
+    </footer>
+
 </main>
 
 <section id="section" hidden>
-
     <button class="back" onclick="goHome()">
         ← Главная
     </button>
 
     <h2 id="sectionTitle"></h2>
-    <div class="panel" id="sectionContent"></div>
 
+    <div class="panel" id="sectionContent"></div>
 </section>
 
-<footer>
-    MALHSTAG © 2026
-    <br><br>
-    VERSION 0.1
-</footer>
+<section id="searchPage" hidden>
+    <button class="back" onclick="goHome()">
+        ← Главная
+    </button>
+
+    <h2>Поиск</h2>
+
+    <input
+        id="searchInput"
+        class="search-input"
+        placeholder="Найти раздел..."
+        aria-label="Поиск по разделам"
+        oninput="runSearch()">
+
+    <div id="searchResults"></div>
+</section>
 
 </div>
 
+<nav class="bottom-nav">
+
+    <button class="nav-button active"
+        id="nav-home"
+        onclick="goHome()">
+        <span class="nav-symbol">⌂</span>
+        Главная
+    </button>
+
+    <button class="nav-button"
+        id="nav-comic"
+        onclick="openSection('comic')">
+        <span class="nav-symbol">▤</span>
+        Комикс
+    </button>
+
+    <button class="nav-button"
+        id="nav-world"
+        onclick="openSection('world')">
+        <span class="nav-symbol">◎</span>
+        Мир
+    </button>
+
+    <button class="nav-button"
+        id="nav-search"
+        onclick="openSearch()">
+        <span class="nav-symbol">⌕</span>
+        Поиск
+    </button>
+
+</nav>
+
 <script>
+
 const tg = window.Telegram?.WebApp;
 
 if (tg) {
-    tg.ready();
-    tg.expand();
-    tg.setHeaderColor("#0B0F0D");
-    tg.setBackgroundColor("#0B0F0D");
+    try {
+        tg.ready();
+        tg.expand();
+        tg.setHeaderColor("#0A100D");
+        tg.setBackgroundColor("#0A100D");
+    } catch (error) {
+        console.warn(error);
+    }
 }
 
 const sections = {
     comic: {
         title: "Библиотека комикса",
+        description: "Все тома и главы",
+        icon: "▤",
         content: "Опубликованных глав пока нет."
     },
+
     characters: {
         title: "Персонажи",
-        content: "Здесь появятся биографии и иллюстрации персонажей."
+        description: "Личности и судьбы",
+        icon: "♟",
+        content: "Карточки персонажей готовятся к публикации."
     },
+
     world: {
-        title: "Энциклопедия мира",
-        content: "Государства, города, культура и законы мира."
+        title: "Энциклопедия",
+        description: "Устройство мира",
+        icon: "◎",
+        content: "Государства, города, культура, религия и законы мира."
     },
+
     map: {
         title: "Карта мира",
-        content: "Карта находится в разработке."
+        description: "Земли и государства",
+        icon: "✥",
+        content: "Карта мира находится в разработке."
     },
+
     archive: {
         title: "Архивы",
-        content: "Документы и тайны Малхстага."
+        description: "Документы и тайны",
+        icon: "▧",
+        content: "Архивные материалы пока не опубликованы."
     },
+
     history: {
         title: "Хронология",
-        content: "История мира Малхстага."
+        description: "История эпох",
+        icon: "◷",
+        content: "Историческая хронология находится в разработке."
     },
+
     organizations: {
         title: "Организации",
-        content: "Фракции, армии и тайные общества."
+        description: "Фракции и власть",
+        icon: "♜",
+        content: "Информация об организациях готовится к публикации."
     }
 };
 
-function openSection(key) {
+const menuGrid = document.getElementById("menuGrid");
+
+Object.entries(sections).forEach(([key, item]) => {
+    if (key === "comic") return;
+
+    const button = document.createElement("button");
+
+    button.className = "card";
+
+    button.innerHTML = `
+        <span class="symbol">${item.icon}</span>
+        <div class="card-title">${item.title}</div>
+        <div class="small">${item.description}</div>
+    `;
+
+    button.onclick = () => openSection(key);
+
+    menuGrid.appendChild(button);
+});
+
+function setActive(name) {
+    document.querySelectorAll(".nav-button")
+        .forEach(button => {
+            button.classList.remove("active");
+        });
+
+    document.getElementById("nav-" + name)
+        ?.classList.add("active");
+}
+
+function hidePages() {
     document.getElementById("home").hidden = true;
+    document.getElementById("section").hidden = true;
+    document.getElementById("searchPage").hidden = true;
+}
+
+function openSection(key) {
+    hidePages();
+
     document.getElementById("section").hidden = false;
 
     document.getElementById("sectionTitle")
@@ -266,20 +493,72 @@ function openSection(key) {
     document.getElementById("sectionContent")
         .textContent = sections[key].content;
 
+    setActive(key === "comic" ? "comic" : "world");
+
     tg?.BackButton?.show();
+
     window.scrollTo(0, 0);
 }
 
 function goHome() {
-    document.getElementById("section").hidden = true;
+    hidePages();
+
     document.getElementById("home").hidden = false;
 
+    setActive("home");
+
     tg?.BackButton?.hide();
+
     window.scrollTo(0, 0);
 }
 
+function openSearch() {
+    hidePages();
+
+    document.getElementById("searchPage").hidden = false;
+
+    setActive("search");
+
+    tg?.BackButton?.show();
+
+    runSearch();
+
+    window.scrollTo(0, 0);
+}
+
+function runSearch() {
+    const query = document.getElementById("searchInput")
+        .value.toLowerCase().trim();
+
+    const results = document.getElementById("searchResults");
+
+    results.replaceChildren();
+
+    Object.entries(sections).forEach(([key, item]) => {
+        const searchable =
+            (item.title + " " + item.description + " " + item.content)
+            .toLowerCase();
+
+        if (searchable.includes(query)) {
+            const button = document.createElement("button");
+
+            button.className = "result";
+            button.textContent = item.title;
+            button.onclick = () => openSection(key);
+
+            results.appendChild(button);
+        }
+    });
+
+    if (!results.children.length) {
+        results.textContent = "Ничего не найдено.";
+    }
+}
+
 tg?.BackButton?.onClick(goHome);
+
 </script>
 
 </body>
 </html>
+
