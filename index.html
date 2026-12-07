@@ -1,0 +1,285 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MALCHSTAG</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: #0B0F0D;
+    color: #D8E0DB;
+    font-family: Georgia, serif;
+}
+
+.container {
+    max-width: 600px;
+    margin: auto;
+    padding: 20px;
+}
+
+header {
+    text-align: center;
+    padding: 40px 10px;
+    background: radial-gradient(
+        ellipse at center,
+        #163126,
+        #0B0F0D
+    );
+    border-bottom: 1px solid #4D5A54;
+}
+
+.emblem {
+    font-size: 65px;
+    color: #B7C2BC;
+    border: 2px solid #B7C2BC;
+    width: 100px;
+    height: 115px;
+    margin: 0 auto 25px;
+    display: grid;
+    place-items: center;
+    border-radius: 12px 12px 45px 45px;
+}
+
+h1 {
+    font-size: 30px;
+    letter-spacing: 5px;
+    color: #B7C2BC;
+}
+
+.subtitle {
+    font-size: 10px;
+    letter-spacing: 3px;
+    color: #8E9C95;
+}
+
+button {
+    color: #D8E0DB;
+    font-family: inherit;
+    cursor: pointer;
+}
+
+.read-button {
+    width: 100%;
+    margin: 24px 0 16px;
+    padding: 25px;
+    background: linear-gradient(
+        135deg, #1E5B3A, #163126
+    );
+    border: 1px solid #B7C2BC;
+    border-radius: 10px;
+    font-size: 21px;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+}
+
+.card {
+    background: #163126;
+    border: 1px solid #4D5A54;
+    border-radius: 10px;
+    padding: 25px 8px;
+    min-height: 120px;
+    font-size: 16px;
+}
+
+.card:hover,
+.read-button:hover {
+    background: #24543D;
+}
+
+.symbol {
+    display: block;
+    font-size: 32px;
+    color: #B7C2BC;
+    margin-bottom: 12px;
+}
+
+footer {
+    margin-top: 35px;
+    padding: 20px;
+    border-top: 1px solid #4D5A54;
+    text-align: center;
+    color: #8E9C95;
+    font-size: 11px;
+    letter-spacing: 2px;
+}
+
+.back {
+    margin-top: 20px;
+    background: #163126;
+    border: 1px solid #4D5A54;
+    border-radius: 8px;
+    padding: 12px 20px;
+}
+
+.panel {
+    padding: 24px;
+    background: #163126;
+    border: 1px solid #4D5A54;
+    border-radius: 10px;
+    line-height: 1.7;
+}
+
+[hidden] {
+    display: none !important;
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<header>
+    <div class="emblem">M</div>
+    <h1>МАЛХСТАГ</h1>
+    <div class="subtitle">
+        ОФИЦИАЛЬНАЯ ВСЕЛЕННАЯ
+    </div>
+</header>
+
+<main id="home">
+
+    <button class="read-button"
+        onclick="openSection('comic')">
+        Читать комикс
+    </button>
+
+    <div class="grid">
+
+        <button class="card"
+            onclick="openSection('characters')">
+            <span class="symbol">♟</span>
+            Персонажи
+        </button>
+
+        <button class="card"
+            onclick="openSection('world')">
+            <span class="symbol">✦</span>
+            Энциклопедия
+        </button>
+
+        <button class="card"
+            onclick="openSection('map')">
+            <span class="symbol">✥</span>
+            Карта мира
+        </button>
+
+        <button class="card"
+            onclick="openSection('archive')">
+            <span class="symbol">▤</span>
+            Архивы
+        </button>
+
+        <button class="card"
+            onclick="openSection('history')">
+            <span class="symbol">◷</span>
+            Хронология
+        </button>
+
+        <button class="card"
+            onclick="openSection('organizations')">
+            <span class="symbol">♜</span>
+            Организации
+        </button>
+
+    </div>
+</main>
+
+<section id="section" hidden>
+
+    <button class="back" onclick="goHome()">
+        ← Главная
+    </button>
+
+    <h2 id="sectionTitle"></h2>
+    <div class="panel" id="sectionContent"></div>
+
+</section>
+
+<footer>
+    MALCHSTAG © 2026
+    <br><br>
+    VERSION 0.1
+</footer>
+
+</div>
+
+<script>
+const tg = window.Telegram?.WebApp;
+
+if (tg) {
+    tg.ready();
+    tg.expand();
+    tg.setHeaderColor("#0B0F0D");
+    tg.setBackgroundColor("#0B0F0D");
+}
+
+const sections = {
+    comic: {
+        title: "Библиотека комикса",
+        content: "Опубликованных глав пока нет."
+    },
+    characters: {
+        title: "Персонажи",
+        content: "Здесь появятся биографии и иллюстрации персонажей."
+    },
+    world: {
+        title: "Энциклопедия мира",
+        content: "Государства, города, культура и законы мира."
+    },
+    map: {
+        title: "Карта мира",
+        content: "Карта находится в разработке."
+    },
+    archive: {
+        title: "Архивы",
+        content: "Документы и тайны Малхстага."
+    },
+    history: {
+        title: "Хронология",
+        content: "История мира Малхстага."
+    },
+    organizations: {
+        title: "Организации",
+        content: "Фракции, армии и тайные общества."
+    }
+};
+
+function openSection(key) {
+    document.getElementById("home").hidden = true;
+    document.getElementById("section").hidden = false;
+
+    document.getElementById("sectionTitle")
+        .textContent = sections[key].title;
+
+    document.getElementById("sectionContent")
+        .textContent = sections[key].content;
+
+    tg?.BackButton?.show();
+    window.scrollTo(0, 0);
+}
+
+function goHome() {
+    document.getElementById("section").hidden = true;
+    document.getElementById("home").hidden = false;
+
+    tg?.BackButton?.hide();
+    window.scrollTo(0, 0);
+}
+
+tg?.BackButton?.onClick(goHome);
+</script>
+
+</body>
+</html>
