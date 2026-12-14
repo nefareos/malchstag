@@ -1,6 +1,6 @@
 (() => {
     const tg = window.Telegram?.WebApp;
-    const VERSION = "0.6.2";
+    const VERSION = "0.6.3";
     const GUIDE_KEY = "mh-hide-guide-v2";
     const WIDTH = 1670;
     const HEIGHT = 941;
@@ -12,16 +12,16 @@
 
     const chapters = [
         {
-            id: "prologue",
+            id: "prologue-v3",
             volume: 1,
             number: 0,
             title: "Пролог",
             published: true,
-            cover: "comics/prologue/001.png",
+            cover: "comics/prologue/v3-001.png",
             pages: Array.from(
-                { length: 20 },
+                { length: 8 },
                 (_, i) => ({
-                    image: "comics/prologue/" +
+                    image: "comics/prologue/v3-" +
                         String(i + 1).padStart(3, "0") +
                         ".png"
                 })
